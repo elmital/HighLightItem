@@ -23,6 +23,7 @@
 package be.elmital.highlightitem;
 
 import be.elmital.highlightitem.utils.ConfigUtils;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.function.BiPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,8 +39,12 @@ public class ItemComparator {
             super(Comparators.class, Comparators.values());
         }
 
-        public static ComparatorArgumentType comparator() {
+        public static ComparatorArgumentType getInstance() {
             return new ComparatorArgumentType();
+        }
+
+        public static ArgumentType<Comparators> comparator() {
+            return getInstance().toBrigadier();
         }
 
         public static <S> Comparators getComparator(String name, CommandContext<S> context) {

@@ -58,7 +58,8 @@ public class HighLightItem {
         }
     }
 
-    @SubscribeEvent
+    // TODO ADAPT WHEN NEOFORGE IS UPDATED
+    /*@SubscribeEvent
     public static void registerClientCommands(RegisterClientCommandsEvent event) {
         HighLightCommands.registerClientSide(event.getDispatcher(), new HighLightCommands<>() {
             @Override
@@ -67,7 +68,7 @@ public class HighLightItem {
                 clientCommandSource.sendSystemMessage(text);
             }
         });
-    }
+    }*/
 
     @SubscribeEvent // on the game event bus only on the physical client
     public static void onClientTick(ClientTickEvent.Post event) {

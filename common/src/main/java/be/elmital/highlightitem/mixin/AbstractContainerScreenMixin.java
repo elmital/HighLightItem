@@ -22,7 +22,6 @@
 
 package be.elmital.highlightitem.mixin;
 
-import be.elmital.highlightitem.Colors;
 import be.elmital.highlightitem.Configurator;
 import be.elmital.highlightitem.Constants;
 import be.elmital.highlightitem.HighLightItemCommon;
@@ -32,6 +31,7 @@ import be.elmital.highlightitem.utils.Utils;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -39,23 +39,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
-	@Shadow protected abstract void extractSlotHighlightFront(GuiGraphicsExtractor context);
-
-	@Shadow @Nullable protected Slot hoveredSlot;
+	@Shadow
+	protected abstract SlotWidget getHoveredSlot();
 
 	@Unique private boolean highlightItemCompatible;
 
@@ -80,35 +76,36 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
-	@Inject(method = "extractSlots", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V", shift = At.Shift.AFTER))
-	private void drawSlot(GuiGraphicsExtractor guiGraphics, int i, int j, CallbackInfo ci, @Local Slot slot) {
+	@Inject(method = "extractSlots", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;updateQuickCrafting(Lnet/minecraft/client/gui/components/inventory/SlotWidget;)V", shift = At.Shift.AFTER))
+	private void drawSlot(GuiGraphicsExtractor graphics, CallbackInfo ci, @Local(name = "slotWidget") SlotWidget slot) {
 		if (Configurator.TOGGLE) {
-			if (hoveredSlot == null)
+			if (this.getHoveredSlot() == null)
 				return;
 
-			if (hoveredSlot.equals(slot))  {
-				if (!slot.isHighlightable())
+			if (this.getHoveredSlot().equals(slot))  {
+
+				if (!slot.slot().isHighlightable())
 					return;
-                if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED_NOT_EMPTY) && !slot.getItem().isEmpty())) {
-					HighLightItemCommon.toDrawFromMod = slot;
-					extractSlotHighlightFront(guiGraphics);
-					HighLightItemCommon.toDrawFromMod = null;
-				} else if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED_NOT_EMPTY) && !slot.getItem().isEmpty())) {
-					extractSlotHighlightFront(guiGraphics);
+                if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED_NOT_EMPTY) && !slot.slot().getItem().isEmpty())) {
+					HighLightItemCommon.toDrawFromMod = true;
+					slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
+					HighLightItemCommon.toDrawFromMod = false;
+				} else if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED_NOT_EMPTY) && !slot.slot().getItem().isEmpty())) {
+					slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
 				}
 				return;
 			}
 
-			if (!slot.isActive() || slot.getItem().isEmpty())
+			if (!slot.isActive() || slot.slot().getItem().isEmpty())
 				return;
 
-			if (shouldSkip(slot))
+			if (shouldSkip(slot.slot()))
 				return;
 
-			if (ItemComparator.test(Configurator.COMPARATOR, hoveredSlot.getItem(), slot.getItem())) {
-				HighLightItemCommon.toDrawFromMod = slot;
-				extractSlotHighlightFront(guiGraphics);
-				HighLightItemCommon.toDrawFromMod = null;
+			if (ItemComparator.test(Configurator.COMPARATOR, getHoveredSlot().slot().getItem(), slot.slot().getItem())) {
+				HighLightItemCommon.toDrawFromMod = true;
+				slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
+				HighLightItemCommon.toDrawFromMod = false;
 			}
 		}
 	}
@@ -134,21 +131,6 @@ public abstract class AbstractContainerScreenMixin {
 		} catch (UnsupportedOperationException _) {}
 
 		return false;
-	}
-
-	@ModifyArgs(method = "extractSlotHighlightFront", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-	private void colorizeIfMod(Args args) {
-		if (HighLightItemCommon.toDrawFromMod != null) {
-			if (Configurator.COLOR == Colors.HighLightColor.DEFAULT.colorInteger()) {
-				args.set(2, HighLightItemCommon.toDrawFromMod.x - 4);
-				args.set(3, HighLightItemCommon.toDrawFromMod.y - 4);
-			} else {
-				args.set(2, HighLightItemCommon.toDrawFromMod.x);
-				args.set(3, HighLightItemCommon.toDrawFromMod.y);
-				args.set(4, HighLightItemCommon.toDrawFromMod.x + 16);
-				args.set(5, HighLightItemCommon.toDrawFromMod.y + 16);
-			}
-		}
 	}
 
 	@Inject(method = "keyPressed", at = @At("RETURN"))
