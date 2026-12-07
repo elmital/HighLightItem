@@ -32,23 +32,24 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.function.TriConsumer;
 
 
-public abstract class HighLightCommands<S extends SharedSuggestionProvider> {
+public abstract class HighLightCommands<S extends SuggestionContext> {
     static void registerArgumentTypes() {
         Constants.LOG.info("Registering commands argument types...");
-        Services.PLATFORM.registerArgumentType(Identifier.parse("highlightitem:color"), Colors.HighLightColorArgumentType.class, SingletonArgumentInfo.contextFree(Colors.HighLightColorArgumentType::color));
-        Services.PLATFORM.registerArgumentType(Identifier.parse("highlightitem:mode"), ItemComparator.ComparatorArgumentType.class, SingletonArgumentInfo.contextFree(ItemComparator.ComparatorArgumentType::comparator));
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("highlightitem", "color"), Colors.HighLightColorArgumentType.TYPE);
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("highlightitem", "mode"), ItemComparator.ComparatorArgumentType.getInstance().type());
         Constants.LOG.info("Commands argument types registered");
 
     }
 
-    static <S extends SharedSuggestionProvider> void registerClientSide(CommandDispatcher<S> commandDispatcher, HighLightCommands<S> commands) {
+    static <S extends SuggestionContext> void registerClientSide(CommandDispatcher<S> commandDispatcher, HighLightCommands<S> commands) {
         Constants.LOG.info("Registering commands client side...");
         commandDispatcher.register(HighLightCommands.commandNodeBuilder((source, text, aBoolean) -> commands.sendClientFeedBack(source, text)));
         Constants.LOG.info("Client commands registered!");
@@ -56,7 +57,7 @@ public abstract class HighLightCommands<S extends SharedSuggestionProvider> {
 
     abstract void sendClientFeedBack(S clientCommandSource, Component text);
 
-    public static <S extends SharedSuggestionProvider> LiteralArgumentBuilder<S> commandNodeBuilder(TriConsumer<S, Component, Boolean> sourceNotification) {
+    public static <S extends SuggestionContext> LiteralArgumentBuilder<S> commandNodeBuilder(TriConsumer<S, Component, Boolean> sourceNotification) {
         return LiteralArgumentBuilder.<S>literal("highlightitem")
                 .then(LiteralArgumentBuilder.<S>literal("menu").executes(context -> {
                     Services.PLATFORM.getScheduler().queue(new IScheduler.Task(() -> Minecraft.getInstance().setScreenAndShow(new ConfigurationScreen(Minecraft.getInstance().options)), 1L));
@@ -82,7 +83,7 @@ public abstract class HighLightCommands<S extends SharedSuggestionProvider> {
                                 })
                         ))
                 .then(LiteralArgumentBuilder.<S>literal("hoverColor")
-                        .then(RequiredArgumentBuilder.<S, Configurator.ColorHoveredOptions>argument("hovered", Configurator.ColorHoveredOptions.Argument.COLOR_HOVERED_ARGUMENT)
+                        .then(RequiredArgumentBuilder.<S, Configurator.ColorHoveredOptions>argument("hovered", Configurator.ColorHoveredOptions.Argument.COLOR_HOVERED_ARGUMENT.toBrigadier())
                                 .executes(context -> {
                                     HighLightItemCommon.configurator.updateColorHovered(ConfigUtils.EnumArgumentType.getArguments("hovered", Configurator.ColorHoveredOptions.class, context), Minecraft.getInstance().player, Configurator.NotificationContext.SENDING_COMMAND);
                                     return Command.SINGLE_SUCCESS;

@@ -23,9 +23,6 @@
 package be.elmital.highlightitem.platform.services;
 
 import be.elmital.highlightitem.IScheduler;
-import com.mojang.brigadier.arguments.ArgumentType;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
 
@@ -75,6 +72,4 @@ public interface IPlatformHelper {
      * @return The Path of the configuration file.
      */
     Path getConfigDir();
-
-    <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void registerArgumentType(Identifier id, Class<A> clazz, ArgumentTypeInfo<A, T> serializer);
 }
