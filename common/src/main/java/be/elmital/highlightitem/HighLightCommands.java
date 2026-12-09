@@ -32,15 +32,15 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import org.apache.commons.lang3.function.TriConsumer;
 
 
-public abstract class HighLightCommands<S extends SuggestionContext> {
+public abstract class HighLightCommands<S> {
     static void registerArgumentTypes() {
         Constants.LOG.info("Registering commands argument types...");
         Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("highlightitem", "color"), Colors.HighLightColorArgumentType.TYPE);
@@ -48,8 +48,7 @@ public abstract class HighLightCommands<S extends SuggestionContext> {
         Constants.LOG.info("Commands argument types registered");
 
     }
-
-    static <S extends SuggestionContext> void registerClientSide(CommandDispatcher<S> commandDispatcher, HighLightCommands<S> commands) {
+    static <S extends PermissionSetSupplier> void registerClientSide(CommandDispatcher<S> commandDispatcher, HighLightCommands<S> commands) {
         Constants.LOG.info("Registering commands client side...");
         commandDispatcher.register(HighLightCommands.commandNodeBuilder((source, text, aBoolean) -> commands.sendClientFeedBack(source, text)));
         Constants.LOG.info("Client commands registered!");
@@ -57,7 +56,7 @@ public abstract class HighLightCommands<S extends SuggestionContext> {
 
     abstract void sendClientFeedBack(S clientCommandSource, Component text);
 
-    public static <S extends SuggestionContext> LiteralArgumentBuilder<S> commandNodeBuilder(TriConsumer<S, Component, Boolean> sourceNotification) {
+    public static <S extends PermissionSetSupplier> LiteralArgumentBuilder<S> commandNodeBuilder(TriConsumer<S, Component, Boolean> sourceNotification) {
         return LiteralArgumentBuilder.<S>literal("highlightitem")
                 .then(LiteralArgumentBuilder.<S>literal("menu").executes(context -> {
                     Services.PLATFORM.getScheduler().queue(new IScheduler.Task(() -> Minecraft.getInstance().setScreenAndShow(new ConfigurationScreen(Minecraft.getInstance().options)), 1L));
