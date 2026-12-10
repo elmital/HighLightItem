@@ -54,8 +54,7 @@ public class HighLightItem {
         event.registerCategory(HighLightItemCommon.keyBindCategory);
 
         // Register binding with category used
-        // TODO update
-        KeyMapping.Category.register(HighLightItemCommon.keyBindCategory.id());
+        event.registerCategory(new KeyMapping.Category(HighLightItemCommon.keyBindCategory.id()));
         for (KeyMapping keyMapping : HighLightItemCommon.keyMappings) {
             event.register(keyMapping);
         }
