@@ -28,9 +28,12 @@ import be.elmital.highlightitem.HighLightItemCommon;
 import be.elmital.highlightitem.ItemComparator;
 import be.elmital.highlightitem.UnsupportedMinecraftClassOperationException;
 import be.elmital.highlightitem.utils.Utils;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -76,35 +79,40 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
-	@Inject(method = "extractSlots", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;updateQuickCrafting(Lnet/minecraft/client/gui/components/inventory/SlotWidget;)V", shift = At.Shift.AFTER))
-	private void drawSlot(GuiGraphicsExtractor graphics, CallbackInfo ci, @Local(name = "slotWidget") SlotWidget slot) {
-		if (Configurator.TOGGLE) {
-			if (this.getHoveredSlot() == null)
-				return;
+	@WrapOperation(method = "extractSlots", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/inventory/SlotGroup;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private void drawSlot(SlotGroup group, GuiGraphicsExtractor guiGraphicsExtractor, Operation<Void> original) {
+		original.call(group, guiGraphicsExtractor);
 
+		if (!Configurator.TOGGLE) {
+			return;
+		}
+
+		if (this.getHoveredSlot() == null)
+			return;
+
+		for (SlotWidget slot : group.children()) {
 			if (this.getHoveredSlot().equals(slot))  {
-
 				if (!slot.slot().isHighlightable())
-					return;
-                if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED_NOT_EMPTY) && !slot.slot().getItem().isEmpty())) {
+					continue;
+				if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.COLORED_NOT_EMPTY) && !slot.slot().getItem().isEmpty())) {
 					HighLightItemCommon.toDrawFromMod = true;
-					slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
+					slot.extractSlotHighlight(guiGraphicsExtractor, SlotWidgetAccessor.vanillaSprite());
 					HighLightItemCommon.toDrawFromMod = false;
 				} else if (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED) || (Configurator.COLOR_HOVERED.equals(Configurator.ColorHoveredOptions.VANILLA_COLORED_NOT_EMPTY) && !slot.slot().getItem().isEmpty())) {
-					slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
+					slot.extractSlotHighlight(guiGraphicsExtractor, SlotWidgetAccessor.vanillaSprite());
 				}
-				return;
+				continue;
 			}
 
 			if (!slot.isActive() || slot.slot().getItem().isEmpty())
-				return;
+				continue;
 
 			if (shouldSkip(slot.slot()))
-				return;
+				continue;
 
 			if (ItemComparator.test(Configurator.COMPARATOR, getHoveredSlot().slot().getItem(), slot.slot().getItem())) {
 				HighLightItemCommon.toDrawFromMod = true;
-				slot.extractSlotHighlight(graphics, SlotWidgetAccessor.vanillaSprite());
+				slot.extractSlotHighlight(guiGraphicsExtractor, SlotWidgetAccessor.vanillaSprite());
 				HighLightItemCommon.toDrawFromMod = false;
 			}
 		}
