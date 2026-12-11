@@ -24,6 +24,7 @@ package be.elmital.highlightitem;
 
 
 import com.mojang.serialization.Codec;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +41,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -216,8 +216,8 @@ public class ConfigurationScreen extends OptionsSubScreen {
     }
 
 
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);// 133 53
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         final int width = 38;
         final int height = showItems ? 38 : 20;
 
@@ -225,7 +225,7 @@ public class ConfigurationScreen extends OptionsSubScreen {
         final int y = ((this.height - this.layout.getHeaderHeight()) / 2) - (height / 2);
         final int itemOffSet = 18;
 
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/container/inventory.png"), x, y, 96F, 16F, width, height, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("textures/gui/container/inventory.png"), x, y, 96F, 16F, width, height, 256, 256);
         context.outline(x - 1, y - 1, width + 1, height + 1, new Color(71, 71, 71).getRGB());
         if (showItems) {
             context.fakeItem(new ItemStack(Blocks.WOOL.red(), 1), x + 2, y + 2); // 1
@@ -255,10 +255,9 @@ public class ConfigurationScreen extends OptionsSubScreen {
 
     private void drawFakeHighLight(GuiGraphicsExtractor context, int x, int y) {
         final int color = getColor(this.red, this.green, this.blue, this.alpha);
-        if (useDefaultHighLight(color)) {
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/slot_highlight_front"), x - 4, y - 4, 24, 24);
-        } else {
-            context.fill(x, y, x + 16, y + 16, color);
+        context.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("container/slot_highlight_front"), x - 4, y - 4, 24, 24);
+        if (!useDefaultHighLight(color)) {
+            context.fillGradient(x, y, x + 16, y + 16, color, color);
         }
     }
 

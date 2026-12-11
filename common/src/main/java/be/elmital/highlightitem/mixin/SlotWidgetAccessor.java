@@ -22,14 +22,15 @@
 
 package be.elmital.highlightitem.mixin;
 
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(AbstractContainerScreen.class)
-public interface HandledScreenAccessor {
-    @Accessor("imageHeight")
-    int getBackgroundHeight();
-    @Accessor("imageWidth")
-    int getBackgroundWidth();
+@Mixin(SlotWidget.class)
+public interface SlotWidgetAccessor {
+    @Accessor("SLOT_HIGHLIGHT_FRONT_SPRITE")
+    static Identifier vanillaSprite() {
+        throw new AssertionError();
+    }
 }

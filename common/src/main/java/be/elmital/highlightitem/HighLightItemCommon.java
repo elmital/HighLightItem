@@ -28,13 +28,12 @@ import be.elmital.highlightitem.utils.ReturningHashSet;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.Slot;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
 
 public class HighLightItemCommon {
-    public static Slot toDrawFromMod = null;
+    public static boolean toDrawFromMod;
     public static Configurator configurator;
     public static KeyMapping.Category keyBindCategory;
     public static ReturningHashSet<KeyMapping> keyMappings;

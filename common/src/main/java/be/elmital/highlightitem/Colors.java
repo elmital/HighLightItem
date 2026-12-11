@@ -33,7 +33,9 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.commands.SharedSuggestionProvider;
+
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -100,11 +102,14 @@ public class Colors {
             return ARGB.color((int) (shaderColor[3] * 255f), (int) (shaderColor[0] * 255f), (int) (shaderColor[1] * 255f), (int) (shaderColor[2] * 255f));
         }
     }
-    public static class HighLightColorArgumentType implements ArgumentType<HighLightColor> {
+    public static class HighLightColorArgumentType implements SerializableArgument.ContextFree<HighLightColor> {
+        public static final HighLightColorArgumentType INSTANCE = new HighLightColorArgumentType();
+        public static final SerializableArgument.Type<HighLightColorArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
         private static final Collection<String> EXAMPLES = generateExamples();
 
-        public static HighLightColorArgumentType color() {
-            return new HighLightColorArgumentType();
+        public static ArgumentType<HighLightColor> color() {
+            return INSTANCE.toBrigadier();
         }
 
         public static <S> HighLightColor getColor(String name, CommandContext<S> context) {
@@ -129,6 +134,11 @@ public class Colors {
         }
 
         @Override
+        public SerializableArgument.Type<HighLightColorArgumentType> type() {
+            return TYPE;
+        }
+
+        @Override
         public Collection<String> getExamples() {
             return EXAMPLES;
         }
@@ -138,8 +148,8 @@ public class Colors {
         }
 
         @Override
-        public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-            return SharedSuggestionProvider.suggest(EXAMPLES, builder);
+        public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+            return SuggestionContext.suggest(EXAMPLES, builder);
         }
     }
 }

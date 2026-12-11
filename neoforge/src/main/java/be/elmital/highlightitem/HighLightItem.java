@@ -25,6 +25,7 @@ package be.elmital.highlightitem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(value = Dist.CLIENT)
@@ -52,10 +54,16 @@ public class HighLightItem {
         event.registerCategory(HighLightItemCommon.keyBindCategory);
 
         // Register binding with category used
-        KeyMapping.Category.register(HighLightItemCommon.keyBindCategory.id());
         for (KeyMapping keyMapping : HighLightItemCommon.keyMappings) {
             event.register(keyMapping);
         }
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterEvent event) {
+        event.register(Registries.COMMAND_ARGUMENT_TYPE, _ -> {
+            HighLightCommands.registerArgumentTypes();
+        });
     }
 
     @SubscribeEvent
@@ -63,7 +71,6 @@ public class HighLightItem {
         HighLightCommands.registerClientSide(event.getDispatcher(), new HighLightCommands<>() {
             @Override
             void sendClientFeedBack(CommandSourceStack clientCommandSource, Component text) {
-                HighLightCommands.registerArgumentTypes();
                 clientCommandSource.sendSystemMessage(text);
             }
         });

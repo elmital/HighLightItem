@@ -26,13 +26,13 @@ import be.elmital.highlightitem.OptionEnum;
 import com.google.common.base.Enums;
 import com.google.common.base.Optional;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
@@ -46,7 +46,7 @@ public class ConfigUtils {
         updater.accept(values[(option.ordinal() + 1) % values.length]);
     }
 
-    public static abstract class EnumArgumentType<E extends Enum<E> & OptionEnum> implements ArgumentType<E> {
+    public static abstract class EnumArgumentType<E extends Enum<E> & OptionEnum> implements SerializableArgument.ContextFree<@NonNull E> {
         private final Class<E> enumClass;
         private final Collection<String> examples;
 
@@ -57,6 +57,11 @@ public class ConfigUtils {
 
         public static <S,E extends Enum<E> & OptionEnum> E getArguments(String name, Class<E> clazz, CommandContext<S> context) {
             return context.getArgument(name, clazz);
+        }
+
+        @Override
+        public SerializableArgument.@NonNull Type<@NonNull ContextFree<@NonNull E>> type() {
+            return SerializableArgument.singletonType(this);
         }
 
         @Override
@@ -82,8 +87,8 @@ public class ConfigUtils {
         }
 
         @Override
-        public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-            return SharedSuggestionProvider.suggest(getExamples(), builder);
+        public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+            return SuggestionContext.suggest(getExamples(), builder);
         }
     }
 }
