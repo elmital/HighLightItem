@@ -143,6 +143,9 @@ public abstract class AbstractContainerScreenMixin {
 
 	@Inject(method = "keyPressed", at = @At("RETURN"))
 	private void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> info) {
+		if (((AbstractContainerScreen<? extends AbstractContainerMenu>) (Object) this) instanceof CreativeModeInventoryScreen creaScreen && creaScreen.isInputCaptured())
+			return;
+
 		if (Configurator.TOGGLE_BIND.matches(input)) {
 			HighLightItemCommon.configurator.updateToggle(Minecraft.getInstance().player, Configurator.NotificationContext.ON_SCREEN);
 			return;
@@ -154,8 +157,9 @@ public abstract class AbstractContainerScreenMixin {
 		if (Configurator.COLOR_HOVERED_BIND.matches(input)) {
 			HighLightItemCommon.configurator.changeColorHovered(Minecraft.getInstance().player, Configurator.NotificationContext.ON_SCREEN);
 			return;
-		} else if (Configurator.COMPARATOR_BIND.matches(input)) {
-			HighLightItemCommon.configurator.changeMode(Minecraft.getInstance().player, Configurator.NotificationContext.ON_SCREEN);
 		}
+
+		if (Configurator.COMPARATOR_BIND.matches(input))
+			HighLightItemCommon.configurator.changeMode(Minecraft.getInstance().player, Configurator.NotificationContext.ON_SCREEN);
 	}
 }
