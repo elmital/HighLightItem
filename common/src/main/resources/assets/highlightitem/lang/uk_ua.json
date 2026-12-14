@@ -9,7 +9,7 @@
   "notification.highlightitem.title" : "Налаштувати колір",
   "notification.highlightitem.notif.preferences": "Налаштування сповіщень оновлено!",
   "notification.highlightitem.screen.context" : "Оновлено обмеження щодо екрану!",
-  "key.category.highlight_item.global" : "HighLightItem",
+  "key.category.highlightitem.global" : "HighLightItem",
   "key.highlightitem.color_menu" : "Меню конфігурації",
   "key.highlightitem.toggle" : "Перемикання активації",
   "key.highlightitem.color_hover" : "Колір наведеного елемента",

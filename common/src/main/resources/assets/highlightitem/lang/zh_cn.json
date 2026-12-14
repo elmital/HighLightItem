@@ -9,7 +9,7 @@
   "notification.highlightitem.title" : "配置颜色",
   "notification.highlightitem.notif.preferences": "通知偏好设置已更新！",
   "notification.highlightitem.screen.context" : "屏幕限制已更新！",
-  "key.category.highlight_item.global" : "HighLightItem",
+  "key.category.highlightitem.global" : "HighLightItem",
   "key.highlightitem.color_menu" : "配置菜单",
   "key.highlightitem.toggle" : "切换激活",
   "key.highlightitem.color_hover" : "颜色悬停项",
