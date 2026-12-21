@@ -56,16 +56,16 @@ public abstract class AbstractContainerScreenMixin {
 	@Shadow
 	protected abstract SlotWidget getHoveredSlot();
 
-	@Unique private boolean highlightItemCompatible;
+	@Unique private boolean highLightItem$compatible;
 
 	@Inject(method = "<init>(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/chat/Component;II)V", at	= @At(value = "TAIL"))
-	private void construct(CallbackInfo ci, @Local(argsOnly = true) AbstractContainerMenu menu) {
+	private void highLightItem$checkCompatibility(CallbackInfo ci, @Local(argsOnly = true) AbstractContainerMenu menu) {
 		// Check possible incompatibility
 		try {
 			Utils.isInPlayerInventory(menu.getSlot(0), (AbstractContainerScreen<? extends AbstractContainerMenu>) (Object) this);
-			this.highlightItemCompatible = true;
+			this.highLightItem$compatible = true;
 		} catch (UnsupportedMinecraftClassOperationException e) {
-			this.highlightItemCompatible = false;
+			this.highLightItem$compatible = false;
 			Constants.LOG.error("Unsupported Class found!", e);
 		} catch (UnsupportedOperationException e) {
 			// Change Screen context value if the Screen context is set to non default value
@@ -74,13 +74,13 @@ public abstract class AbstractContainerScreenMixin {
 				Minecraft.getInstance().player.sendSystemMessage(Component.literal("The option for Screen limitation have been deactivated due to a compatibility issue! Please, check your logs and report it to the HighLightItem issue tracker.").withColor(TextColor.RED));
 			}
 
-			this.highlightItemCompatible = false;
+			this.highLightItem$compatible = false;
 			Constants.LOG.error("Unsupported Class found!", e);
 		}
 	}
 
 	@WrapOperation(method = "extractSlots", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/inventory/SlotGroup;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
-	private void drawSlot(SlotGroup group, GuiGraphicsExtractor guiGraphicsExtractor, Operation<Void> original) {
+	private void highLightItem$drawSlotsHighlight(SlotGroup group, GuiGraphicsExtractor guiGraphicsExtractor, Operation<Void> original) {
 		original.call(group, guiGraphicsExtractor);
 
 		if (!Configurator.TOGGLE) {
@@ -107,7 +107,7 @@ public abstract class AbstractContainerScreenMixin {
 			if (!slot.isActive() || slot.slot().getItem().isEmpty())
 				continue;
 
-			if (shouldSkip(slot.slot()))
+			if (highLightItem$shouldSkip(slot.slot()))
 				continue;
 
 			if (ItemComparator.test(Configurator.COMPARATOR, getHoveredSlot().slot().getItem(), slot.slot().getItem())) {
@@ -120,8 +120,8 @@ public abstract class AbstractContainerScreenMixin {
 
 	@Unique
     @SuppressWarnings("ConstantConditions")
-	private boolean shouldSkip(Slot slot) {
-		if (!this.highlightItemCompatible)
+	private boolean highLightItem$shouldSkip(Slot slot) {
+		if (!this.highLightItem$compatible)
 			return false;
 
 		if (Configurator.SCREEN_CONTEXT.equals(Configurator.ScreenContext.EVERYWHERE))
@@ -142,7 +142,7 @@ public abstract class AbstractContainerScreenMixin {
 	}
 
 	@Inject(method = "keyPressed", at = @At("RETURN"))
-	private void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> info) {
+	private void highLightItem$onKeyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> info) {
 		if (((AbstractContainerScreen<? extends AbstractContainerMenu>) (Object) this) instanceof CreativeModeInventoryScreen creaScreen && creaScreen.isInputCaptured())
 			return;
 

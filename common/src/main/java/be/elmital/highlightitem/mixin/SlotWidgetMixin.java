@@ -45,7 +45,7 @@ public abstract class SlotWidgetMixin extends AbstractWidget {
     }
 
     @ModifyArgs(method = "extractSlotHighlight", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void highlightItem$colorize(Args args) {
+    private void highlightItem$modifyCoordinates(Args args) {
         if (HighLightItemCommon.toDrawFromMod) {
             if (Configurator.COLOR == Colors.HighLightColor.DEFAULT.colorInteger()) {
                 args.set(2, getX() - 3);

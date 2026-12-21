@@ -40,7 +40,7 @@ public abstract class GuiGraphicsExtractorMixin {
     @Shadow public abstract void fillGradient(int startX, int startY, int endX, int endY, int colorStart, int colorEnd);
 
     @Inject(method = "blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"), cancellable = true)
-    private void modifyMethodIfModCall(GuiPipeline guiPipeline, Identifier sprite, int x, int y, int width, int height, CallbackInfo ci) {
+    private void highLightItem$drawHighlight(GuiPipeline guiPipeline, Identifier sprite, int x, int y, int width, int height, CallbackInfo ci) {
         if (HighLightItemCommon.toDrawFromMod) {
             if (Configurator.COLOR == Colors.HighLightColor.DEFAULT.colorInteger())
                 return;
